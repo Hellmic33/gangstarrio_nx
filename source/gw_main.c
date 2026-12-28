@@ -1,4 +1,4 @@
-/* gw_main.c -- Gangstar: West Coast Hustle's part of the boot: the runtime's main()
+/* gw_main.c -- Gangstar Rio: City of Saints's part of the boot: the runtime's main()
  * (runtime/source/main.c) does the rest -- the log, config.ini, the NRO
  * self-update, the APK found by what it holds -- and calls these.
  *
@@ -27,7 +27,7 @@ const RtSetupPlan port_setup_plan = {
     .libs = k_libs,
     .nlibs = 1,
     .libs_what = "Unpacking the game's library",
-    .apk_requirement = "This port needs Gangstar: West Coast Hustle HD\n"
+    .apk_requirement = "This port needs Gangstar Rio: City of Saints\n"
                        "(com.gameloft.android.GAND.GloftGANG, armeabi): the APK of your own copy.",
     .libs_p0 = 200,
     .libs_p1 = 800,
@@ -49,14 +49,15 @@ int port_load(const char *apk) {
 }
 
 /* System.loadLibrary: the library's constructors; then the activity. */
+void rio_run(void);
 void port_run(void) {
   gw_run_constructors();
-  gw_game_run();
+  rio_run();
 }
 
 /* For the error screens. */
 const char *port_apk_help(void) {
-  return "Copy the APK of your own Gangstar: West Coast Hustle (armeabi) into\n"
+  return "Copy the APK of your own Gangstar Rio: City of Saints (armeabi-v7a) into\n"
          "/switch/" PORT_NAME ". Any file name ending in .apk works. The game's data\n"
          "is the \"gameloft\" folder: /switch/" PORT_NAME "/gameloft/games/gangstar.";
 }

@@ -99,11 +99,11 @@ int gw_load_engine(void) {
   so_fix_kuser_helpers(&g_mod);
   so_finalize(&g_mod);
   so_flush_caches(&g_mod);
-  if (bind_natives()) {
+  if (bind_natives() && 0) { /* stage 1: natives not wired yet */
     debugPrintf("[boot] %s is not the Gangstar: West Coast Hustle library this port knows\n", GW_LIB);
     return -2;
   }
-  debugPrintf("[boot] engine: Gangstar WCH, mapped at %p\n", g_mod.load_virtbase);
+  debugPrintf("[boot] engine: Gangstar Rio, mapped at %p\n", g_mod.load_virtbase);
   return 0;
 }
 

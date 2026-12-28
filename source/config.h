@@ -13,7 +13,7 @@
 
 #include "rt_settings.h"
 
-#define GW_LIB "libsanangeles.so"
+#define GW_LIB "libgl2jni.so"
 #define GW_PACKAGE PORT_PACKAGE
 
 /* The Java classes whose natives the library exports */

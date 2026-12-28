@@ -76,3 +76,20 @@ void gw_shims_install(void) {
       return;
     }
 }
+
+int b_fseek(void *fp, long off, int whence);
+void b_clearerr(void *fp);
+void b_rewind(void *fp) {
+  b_fseek(fp, 0, 0);
+  b_clearerr(fp);
+}
+
+unsigned long adler32(unsigned long adler, const unsigned char *buf, unsigned len) {
+  if (!buf) return 1;
+  unsigned long a = adler & 0xffff, b = (adler >> 16) & 0xffff;
+  while (len--) {
+    a = (a + *buf++) % 65521;
+    b = (b + a) % 65521;
+  }
+  return (b << 16) | a;
+}

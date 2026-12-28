@@ -1,4 +1,4 @@
-/* port_config.h -- Gangstar: West Coast Hustle's settings for the android32 runtime.
+/* port_config.h -- Gangstar Rio: City of Saints's settings for the android32 runtime.
  *
  * Macros only: the runtime's C files, its assembly and the launcher all read
  * this (runtime/source/rt_settings.h). What each setting does is next to its
@@ -8,24 +8,25 @@
 #define PORT_CONFIG_H
 
 /* ------------------------------------------------------------------ the game */
-#define PORT_TITLE    "Gangstar: West Coast Hustle"
-#define PORT_NAME     "gangstarwch_nx"
-#define PORT_PACKAGE  "com.gameloft.android.GAND.GloftGANG"
-#define PORT_BANNER   "gangstarwch_nx: Gangstar: West Coast Hustle (Gameloft, armeabi)"
+#define RT_OPENSLES 1
+#define PORT_TITLE    "Gangstar Rio: City of Saints"
+#define PORT_NAME     "gangstarrio_nx"
+#define PORT_PACKAGE  "com.gameloft.android.ANMP.GloftG4HM"
+#define PORT_BANNER   "gangstarrio_nx: Gangstar Rio (Gameloft, armeabi-v7a)"
 
 /* the APK has no armeabi-v7a folder: the game is built for armeabi (ARMv5TE) */
-#define PORT_ABI_DIR "lib/armeabi/"
+#define PORT_ABI_DIR "lib/armeabi-v7a/"
 
 /* libsanangeles.so is 7 MB on disk; each module is mapped into its own region
  * (a larger one is refused by so_load, -3), its bss included */
-#define PORT_SO_REGION_BYTES (32u * 1024 * 1024)
+#define PORT_SO_REGION_BYTES (64u * 1024 * 1024)
 
 /* The APK, by what is in it: the game's library. Nothing else is loaded: the
  * Java does not run. */
-#define PORT_APK_DESC "Gangstar: West Coast Hustle (lib/armeabi/libsanangeles.so)"
+#define PORT_APK_DESC "Gangstar Rio: City of Saints (lib/armeabi-v7a/libgl2jni.so)"
 #define PORT_APK_ROLES                                                                       \
   {.what = "the game",                                                                       \
-   .need = (const char *const[]){"lib/armeabi/libsanangeles.so", NULL},                       \
+   .need = (const char *const[]){"lib/armeabi-v7a/libgl2jni.so", NULL},                       \
    .flags = RT_APK_HIGHEST_VERSION}
 
 /* The game reads /sdcard/gameloft/games/gangstar/: the player's own
