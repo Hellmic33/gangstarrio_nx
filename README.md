@@ -1,34 +1,72 @@
 # gangstarrio_nx
 
-Port não oficial (so-loader) da versão Android 1.2.2b de Gangstar Rio: City of Saints
-para Nintendo Switch com Atmosphère. Projeto de fãs, sem vínculo com a Gameloft ou a Nintendo.
+**[English](#english)** | **[Português](#português)**
 
-**Este repositório não contém nem fornece o jogo.** Use o seu próprio APK e OBBs.
+## English
 
-## Estado
-Experimental. Menu, gameplay, som e controles funcionaram no console do autor.
-A tela de toque não é necessária.
+Unofficial so-loader port of the Android version 1.2.2b of **Gangstar Rio: City of Saints** for Nintendo Switch (Atmosphère).
 
-## Compilar (Linux com Docker, por exemplo GitHub Codespaces)
-    git clone --recursive <url deste repositório> gangstarrio_nx
+Fan project, not affiliated with Gameloft or Nintendo. **The game is not included.** Use your own APK and OBB files.
+
+**Status:** experimental. Menu, gameplay, sound and controller input worked on the author's console. A touch screen is not required.
+
+### Build (Linux with Docker, e.g. GitHub Codespaces)
+
+    git clone --recursive https://github.com/Hellmic33/gangstarrio_nx.git
     git clone https://github.com/aks796/libnx32.git
     ./libnx32/build.sh
     cd gangstarrio_nx
     tools/get_portlibs.sh && ./build.sh && launcher/build.sh
 
-## Instalar
-Em /switch/gangstarrio_nx/ coloque o gangstarrio_nx.nro e o APK 1.2.2b (armeabi-v7a).
-Em /switch/gangstarrio_nx/gameloft/games/gangstar/ coloque os OBBs main.12030 e patch.12221.
-Crie um forwarder no Sphaira.
+### Install
 
-## Créditos
-- Hellmic33: port para Gangstar Rio e testes no Switch
-- Código escrito com ajuda do Claude (Anthropic)
-- Iqbalriz: gangstarwch_nx, a base deste port (MIT)
-- aks796: android32, mesa32 e libnx32
-- brenu: gangstar-rio-vita, referência de inicialização, câmera, freio e tarefas (GPL-3.0)
-- MetalSyntax: Gangstar-Rio-vita, referência de JNI e inicialização (MIT)
-- Andy Nguyen, Rinnegatamante e Volodymyr Atamanenko: trabalho de base dos so-loaders
+1. Put `launcher/gangstarrio_nx.nro` and your 1.2.2b APK (armeabi-v7a) in `/switch/gangstarrio_nx/`.
+2. Put the `main.12030` and `patch.12221` OBB files in `/switch/gangstarrio_nx/gameloft/games/gangstar/`.
+3. Create a forwarder in Sphaira and start the game from it.
 
-## Licença
-GPL-3.0 (arquivo LICENSE). Os avisos MIT dos projetos de origem continuam válidos.
+### Controls
+
+ZL switches between cursor mode (menus) and game mode.
+
+| Button | Cursor mode | Game mode |
+|---|---|---|
+| Left stick | Move cursor | Move / steer |
+| Right stick | | Camera |
+| A | Tap | Action |
+| B | | Brake (driving) |
+| − | | Next radio station (driving) |
+| + | Pause | Pause |
+
+## Português
+
+Port não oficial (so-loader) da versão Android 1.2.2b de **Gangstar Rio: City of Saints** para Nintendo Switch (Atmosphère).
+
+Projeto de fãs, sem vínculo com a Gameloft ou a Nintendo. **O jogo não está incluído.** Use o seu próprio APK e OBBs.
+
+**Estado:** experimental. Menu, gameplay, som e controles funcionaram no console do autor. A tela de toque não é necessária.
+
+### Compilar e instalar
+
+Use os comandos da seção [Build](#build-linux-with-docker-eg-github-codespaces).
+
+1. Coloque o `gangstarrio_nx.nro` e o seu APK 1.2.2b (armeabi-v7a) em `/switch/gangstarrio_nx/`.
+2. Coloque os OBBs `main.12030` e `patch.12221` em `/switch/gangstarrio_nx/gameloft/games/gangstar/`.
+3. Crie um forwarder no Sphaira e abra o jogo por ele.
+
+### Controles
+
+ZL alterna entre o modo cursor (menus) e o modo de jogo. O **A** toca ou executa a ação, o **B** freia, o **−** troca a rádio e o **+** pausa.
+
+## Credits / Créditos
+
+- **Hellmic33**: Gangstar Rio port and Switch testing
+- **Iqbalriz**: [gangstarwch_nx](https://github.com/iqbalriz/gangstarwch_nx), the base of this port (MIT)
+- **aks796**: [android32](https://github.com/aks796/android32), mesa32 and libnx32
+- **brenu**: [gangstar-rio-vita](https://github.com/brenu/gangstar-rio-vita), reference for startup, camera, brake and tasks (GPL-3.0)
+- **MetalSyntax**: [Gangstar-Rio-vita](https://github.com/MetalSyntax/Gangstar-Rio-vita), JNI and startup reference (MIT)
+- **Andy Nguyen, Rinnegatamante, Volodymyr Atamanenko**: so-loader groundwork
+- Code written with the help of Claude (Anthropic)
+
+## License
+
+GPL-3.0 (see `LICENSE`). The MIT notices of the source projects still apply.
