@@ -158,9 +158,22 @@ static void pad_init(void) {
   g_rstick = (StickFn)fn(SYM "nativeSetPowerARightJoystick");
   padConfigureInput(1, HidNpadStyleSet_NpadStandard);
   padInitializeDefault(&g_pad);
+  debugPrintf("[rio] Switch controls: A=action B=back/brake X=target Y=special "
+              "L/R=shoulders ZL/ZR=zoom L3=cursor-mode +/-=pause/radio\n");
 }
 
 static float axis(int v) { return v > -7000 && v < 7000 ? 0.0f : v / 32767.0f; }
+
+/* B is the Android BACK key in menus. In gameplay it is reserved for the
+ * driving brake event below, so it must not also reach keyEvent there. */
+static void cursor_back_poll(void *cls, u64 down, u64 up) {
+  if (!g_cursor)
+    return;
+  if (down & HidNpadButton_B)
+    g_key(g_jni_env, cls, 4, 1); /* KEYCODE_BACK / Circle */
+  if (up & HidNpadButton_B)
+    g_key(g_jni_env, cls, 4, 0);
+}
 
 /* B brakes while driving: the game's own pedal event, EvUpDownStickMove */
 static void brake_poll(int want) {
@@ -206,28 +219,35 @@ static void pad_poll(void *cls) {
       {HidNpadButton_Up, 19},    {HidNpadButton_Down, 20},  {HidNpadButton_Left, 21},
       {HidNpadButton_Right, 22}, {0, 0} /* B: the brake, below */,     {HidNpadButton_A, 23},
       {HidNpadButton_Y, 100},     {HidNpadButton_X, 99},    {HidNpadButton_L, 102},
-      {HidNpadButton_R, 103},    {HidNpadButton_Plus, 108}, {0, 0} /* Minus: the radio, below */};
+      {HidNpadButton_R, 103},    {HidNpadButton_ZL, 104},   {HidNpadButton_ZR, 105},
+      {HidNpadButton_Plus, 108}, {0, 0} /* Minus: the radio, below */};
   padUpdate(&g_pad);
   const u64 held = padGetButtons(&g_pad), down = padGetButtonsDown(&g_pad), up = padGetButtonsUp(&g_pad);
   const HidAnalogStickState l = padGetStickPos(&g_pad, 0), r = padGetStickPos(&g_pad, 1);
   const float lx = axis(l.x), ly = -axis(l.y), rx = axis(r.x), ry = -axis(r.y);
 
-  if (down & HidNpadButton_ZL) {
+  /* ZL/ZR are Android L2/R2. The old port consumed ZL as the cursor-mode
+   * switch, so the minimap tutorial's zoom controls never reached the game.
+   * L-stick click now switches cursor/game mode, leaving both triggers free. */
+  if (down & HidNpadButton_StickL) {
     if (g_down) g_touch(g_jni_env, cls, 0, (int)g_cx, (int)g_cy, 0);
     if (g_walk) g_touch(g_jni_env, cls, 3, 180, 180, 4);
     g_down = g_walk = 0;
     g_cursor = !g_cursor;
-    debugPrintf("[rio] cursor mode %d\n", g_cursor);
+    debugPrintf("[rio] cursor mode %d (L-stick click)\n", g_cursor);
   }
 
   for (unsigned i = 0; i < sizeof map / sizeof map[0]; i++) {
-    /* in cursor mode A and B are the finger, not buttons */
-    if (g_cursor && (map[i].btn & (HidNpadButton_A | HidNpadButton_B)))
+    /* In cursor mode A/B are touch actions and triggers have no menu use.
+     * B is handled as Android BACK just below. */
+    if (g_cursor && (map[i].btn & (HidNpadButton_A | HidNpadButton_B | HidNpadButton_ZL |
+                                   HidNpadButton_ZR)))
       continue;
     if (down & map[i].btn) g_key(g_jni_env, cls, map[i].code, 1);
     if (up & map[i].btn) g_key(g_jni_env, cls, map[i].code, 0);
   }
 
+  cursor_back_poll(cls, down, up);
   if (!g_cursor && (down & HidNpadButton_Minus))
     radio_next();
   brake_poll(!g_cursor && (held & HidNpadButton_B));

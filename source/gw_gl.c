@@ -228,6 +228,49 @@ typedef void (*TexParameteriFn)(unsigned, unsigned, int);
 static TexParameteriFn real_texparameteri;
 #define GL_TEXTURE_MAX_LEVEL_APPLE 0x813D
 
+/* Anisotropic filtering: the driver lists GL_EXT_texture_filter_anisotropic
+ * and the engine never asks for it (the phones' drivers filtered at an angle
+ * as they did, so its roads and walls came out soft). Every texture uploaded
+ * through here gets [graphics] anisotropic's factor; the parameter lives on
+ * the texture object, so setting it once per upload is enough. */
+#define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
+#define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
+#define GL_TEXTURE_2D 0x0DE1
+/* [graphics] anisotropic's choices, in their order: off, 2x, 4x, 8x, 16x, auto */
+static const float k_af_factors[] = {0, 2, 4, 8, 16};
+typedef void (*TexParameterfFn)(unsigned, unsigned, float);
+typedef void (*GetFloatvFn)(unsigned, float *);
+static TexParameterfFn real_texparameterf;
+static float g_af = 1.0f; /* the factor to set; 1: off */
+
+static void af_init(void) {
+  if (real_texparameterf)
+    return;
+  real_texparameterf = (TexParameterfFn)dcr_gl_lookup("glTexParameterf");
+  if (!real_texparameterf)
+    return;
+  GetFloatvFn getfv = (GetFloatvFn)dcr_gl_lookup("glGetFloatv");
+  float drv = 1.0f;
+  if (getfv)
+    getfv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &drv); /* stays 1.0 where the driver lacks it */
+  int idx = dcr_config()->aniso;
+  if (idx < 0 || idx > 5)
+    idx = 2; /* 4x: the default */
+  const float want = idx == 5 ? drv : k_af_factors[idx];
+  g_af = want < drv ? want : drv;
+  if (g_af < 1.0f)
+    g_af = 1.0f;
+  debugPrintf("[gl] anisotropic filtering: %gx (driver max %gx)%s\n", (double)g_af, (double)drv,
+              g_af > 1.0f ? "" : " -- off");
+}
+
+/* the factor on a freshly uploaded 2D texture (its parameters live on it) */
+static void af_apply(unsigned target) {
+  af_init();
+  if (g_af > 1.0f && target == GL_TEXTURE_2D)
+    real_texparameterf(target, GL_TEXTURE_MAX_ANISOTROPY_EXT, g_af);
+}
+
 void gw_gl_set_window(int w, int h) {
   (void)w;
   (void)h;
@@ -287,6 +330,7 @@ static void w_ti2d(unsigned target, int level, int ifmt, int w, int h, int borde
   if (w > 0 && h > 0)
     g_tex_bytes += (uint64_t)w * (uint64_t)h * texel_bytes(fmt, type);
   real_ti2d(target, level, ifmt, w, h, border, fmt, type, data);
+  af_apply(target);
 }
 
 /* glCompressedTexImage2D: PVRTC (0x8C00 RGB 4 bpp, 0x8C01 RGB 2 bpp, 0x8C02
@@ -320,6 +364,7 @@ static void w_cti2d(unsigned target, int level, unsigned ifmt, int w, int h, int
   if (ifmt < 0x8C00 || ifmt > 0x8C03) {
     if (real_cti2d)
       real_cti2d(target, level, ifmt, w, h, border, size, data);
+    af_apply(target);
     return;
   }
   if (!real_ti2d)

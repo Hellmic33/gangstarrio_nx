@@ -21,6 +21,7 @@ static DcrConfig g_cfg = {
     .frame_ms = 0,
     .volume = 100,
     .render_size = 0,
+    .aniso = 2, /* 4x */
     .touch = 1,
     .res_w = 1280,
     .res_h = 720,
@@ -51,6 +52,12 @@ static const CfgOpt k_opts[] = {
      "# build was made for; 854x480, 1024x600 and 1280x720 are other phones' sizes\n"
      "# (sharper or filling the screen, but the menus may not fit them).",
      CFG_CHOICE, "800x480,854x480,1024x600,1280x720", &g_cfg.render_size},
+    {"graphics", "anisotropic", "4x",
+     "Texture anisotropic filtering: roads, walls and ground stay sharp seen at\n"
+     "# an angle (the game never asks for it; the driver has it). 4x is a good\n"
+     "# balance and costs almost nothing at 60 fps; auto takes the driver's most.\n"
+     "# Off: the textures blur at angles, as the game's own code left them.",
+     CFG_CHOICE, "off,2x,4x,8x,16x,auto", &g_cfg.aniso},
     {"controls", "touch_screen", "true",
      "The touch screen plays the game (handheld mode).", CFG_BOOL, NULL, &g_cfg.touch},
     CFG_ROW_RESOLUTION("auto",

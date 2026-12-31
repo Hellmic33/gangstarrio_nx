@@ -1,0 +1,64 @@
+# Compila o gangstarrio_nx.nro (wrapper 32-bit + launcher) com as melhorias
+# graficas (filtragem anisotropica) e com FFmpeg (a intro do jogo).
+# Mesma cadeia do README: libnx32 + mesa32 + ffmpeg32 (releases preertas do
+# aks796) + o container de toolchain do runtime (aks796/android32).
+#
+# Como usar:
+#   1. Faca um fork de Hellmic33/gangstarrio_nx (ou deste repositorio).
+#   2. Envie os arquivos alterados (source/gw_gl.c, source/dcr_config.c,
+#      source/dcr_config.h e este workflow) para a branch main do seu fork.
+#   3. Aba "Actions" > "Build Gangstar Rio NX (graphics)" > "Run workflow".
+#   4. Baixe o artifact "gangstarrio_nx-graphics" e copie o
+#      launcher/gangstarrio_nx.nro para o cartao SD, em
+#      /switch/gangstarrio_nx/ (substituindo o antigo).
+
+name: Build Gangstar Rio NX (graphics)
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (com o submodule runtime)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: libnx32 (release preerta)
+        run: |
+          curl -fL -o /tmp/libnx32.zip https://github.com/aks796/libnx32/releases/download/4.12.0/libnx32.zip
+          unzip -q /tmp/libnx32.zip -d "$HOME"
+          echo "DCR_LIBNX32=$HOME/libnx32" >> "$GITHUB_ENV"
+
+      - name: portlibs32 (mesa32, o renderizador)
+        run: |
+          chmod +x tools/get_portlibs.sh
+          ./tools/get_portlibs.sh
+
+      - name: portlibs32 (ffmpeg32, a intro do jogo)
+        run: |
+          curl -fL -o /tmp/ffmpeg32.zip https://github.com/aks796/ffmpeg32/releases/download/1.0.0/ffmpeg32.zip
+          unzip -q /tmp/ffmpeg32.zip -d /tmp
+          cp -R /tmp/ffmpeg32/lib/. portlibs32/lib/
+          cp -R /tmp/ffmpeg32/include/. portlibs32/include/
+
+      - name: Compilar o wrapper 32-bit (NSP)
+        run: |
+          chmod +x build.sh runtime/tools/docker_build.sh
+          ./build.sh
+
+      - name: Compilar o launcher (NRO)
+        run: |
+          chmod +x launcher/build.sh runtime/launcher/build.sh
+          launcher/build.sh
+
+      - name: Enviar o build
+        uses: actions/upload-artifact@v4
+        with:
+          name: gangstarrio_nx-graphics
+          path: |
+            gangstarrio_nx.nsp
+            gangstarrio_nx.build
+            launcher/gangstarrio_nx.nro
+          retention-days: 30
