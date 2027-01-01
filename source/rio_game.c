@@ -8,6 +8,7 @@
 
 #include "gw.h"
 #include "config.h"
+#include "dcr_config.h"
 #include "error.h"
 #include "gl_layer.h"
 #include "dcr_path.h"
@@ -163,6 +164,36 @@ static void pad_init(void) {
 }
 
 static float axis(int v) { return v > -7000 && v < 7000 ? 0.0f : v / 32767.0f; }
+
+/* Rio exposes its own world streaming helpers. Calling PreloadTextures after
+ * Application reports the map as loaded warms the same texture cache the
+ * Android build uses, instead of guessing asset names or duplicating OBB data.
+ * It is deliberately one-shot: the call can take a while, but it removes the
+ * repeated first-seen texture stalls during gameplay. */
+static void preload_world_textures(void) {
+  static int done;
+  if (done || !dcr_config()->preload_textures)
+    return;
+  int (*loaded)(void) = (int (*)(void))gw_engine_sym("_ZN11Application12isGameLoadedEv");
+  if (!loaded || !loaded())
+    return;
+  void (*preload)(void) = (void (*)(void))gw_engine_sym("_Z15PreloadTexturesv");
+  void (*update_far)(void) = (void (*)(void))gw_engine_sym("_Z22UpdateFarPlaneDistancev");
+  float (*hi_far)(void) = (float (*)(void))gw_engine_sym("_Z24GetHiResFarPlaneDistancev");
+  float (*lo_far)(void) = (float (*)(void))gw_engine_sym("_Z25GetLowResFarDistancev");
+  if (!preload) {
+    debugPrintf("[rio] PreloadTextures is not exported; texture preload unavailable\n");
+    done = 1;
+    return;
+  }
+  debugPrintf("[rio] preloading world textures (far distances %.1f/%.1f)\n",
+              hi_far ? (double)hi_far() : -1.0, lo_far ? (double)lo_far() : -1.0);
+  preload();
+  if (update_far)
+    update_far();
+  debugPrintf("[rio] world texture preload complete\n");
+  done = 1;
+}
 
 /* B is the Android BACK key in menus. In gameplay it is reserved for the
  * driving brake event below, so it must not also reach keyEvent there. */
@@ -498,6 +529,8 @@ void rio_run(void) {
 
   pad_init();
   unsigned long frame = 0;
+  u64 fps_tick = armGetSystemTick();
+  unsigned long fps_frame = 0;
   while (!rt_exit_requested() && appletMainLoop()) {
     rt_applet_poll();
     if (!rt_focused()) {
@@ -506,9 +539,20 @@ void rio_run(void) {
     }
     pad_poll(cls);
     step(g_jni_env, cls);
+    preload_world_textures();
     cursor_draw();
     b_eglSwapBuffers(dpy, surf);
-    if (++frame <= 10 || frame % 300 == 0)
+    ++frame;
+    if (frame <= 10 || frame % 300 == 0)
       debugPrintf("[rio] frame %lu\n", frame);
+    const u64 now = armGetSystemTick();
+    const u64 elapsed = armTicksToNs(now - fps_tick);
+    if (elapsed >= 2000000000ull) {
+      const float fps = (float)(frame - fps_frame) * 1e9f / (float)elapsed;
+      debugPrintf("[fps] %.1f (frames %lu-%lu, %.2f ms/frame)\n", (double)fps, fps_frame + 1, frame,
+                  fps > 0.0f ? 1000.0 / (double)fps : 0.0);
+      fps_tick = now;
+      fps_frame = frame;
+    }
   }
 }

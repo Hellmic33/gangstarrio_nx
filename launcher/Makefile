@@ -5,7 +5,7 @@
 #---------------------------------------------------------------------------------
 APP_TITLE    := Gangstar Rio: City of Saints
 APP_AUTHOR   := Hellmic33, Iqbalriz
-APP_VERSION  := 0.1.0
+APP_VERSION  := 0.2.0
 TARGET       := gangstarrio_nx
 PORT_PAYLOAD := gangstarrio_nx
 TOPDIR ?= $(CURDIR)

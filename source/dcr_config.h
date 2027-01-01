@@ -9,6 +9,7 @@ typedef struct {
   int volume;        /* [sound] volume, 0..100 */
   int render_size;   /* [graphics] render_size: index into gw_render_sizes[] */
   int aniso;         /* [graphics] anisotropic: index into the AF factors (gw_gl.c) */
+  int preload_textures; /* [graphics] preload_textures: warm the engine texture cache */
   int touch;         /* [controls] touch_screen */
   int res_w, res_h;  /* [display] resolution */
   int boost;         /* [performance] boost_cpu_when_loading */

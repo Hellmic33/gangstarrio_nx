@@ -12,7 +12,7 @@
 #---------------------------------------------------------------------------------
 TARGET               := gangstarrio_nx
 PORT_NPDM_PROGRAM_ID := 0x0100C3A2D0D2F000
-PORT_NPDM_VERSION    := 0.1.0
+PORT_NPDM_VERSION    := 0.2.0
 PORT_NPDM_MAIN_STACK := 0x400000
 # The movies (the intro): FFmpeg's MP4 demuxer and MPEG-4 / AAC decoders, built by
 # ffmpeg32's build.sh (LGPL) and copied into portlibs32/. Without them

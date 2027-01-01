@@ -45,6 +45,9 @@ jobs:
 
       - name: Compilar o wrapper 32-bit (NSP)
         run: |
+          # O container vita2hos usa um usuario nao-root. O workspace do
+          # runner pode vir com permissoes 755/root, impedindo mkdir build.
+          sudo chmod -R a+rwX .
           chmod +x build.sh runtime/tools/docker_build.sh
           ./build.sh
 

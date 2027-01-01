@@ -22,6 +22,7 @@ static DcrConfig g_cfg = {
     .volume = 100,
     .render_size = 0,
     .aniso = 2, /* 4x */
+    .preload_textures = 1,
     .touch = 1,
     .res_w = 1280,
     .res_h = 720,
@@ -60,6 +61,11 @@ static const CfgOpt k_opts[] = {
      "# balance and costs almost nothing at 60 fps; auto takes the driver's most.\n"
      "# Off: the textures blur at angles, as the game's own code left them.",
      CFG_CHOICE, "off,2x,4x,8x,16x,auto", &g_cfg.aniso},
+    {"graphics", "preload_textures", "true",
+     "Preload the engine's known world textures after the map loads. This can\n"
+     "# make the first load longer, but reduces buildings and textures appearing\n"
+     "# late while playing. It uses the game's own PreloadTextures routine.",
+     CFG_BOOL, NULL, &g_cfg.preload_textures},
     {"controls", "touch_screen", "true",
      "The touch screen plays the game (handheld mode).", CFG_BOOL, NULL, &g_cfg.touch},
     CFG_ROW_RESOLUTION("auto",

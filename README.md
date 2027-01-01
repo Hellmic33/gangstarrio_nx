@@ -26,14 +26,18 @@ Fan project, not affiliated with Gameloft or Nintendo. **The game is not include
 
 ### Controls
 
-ZL switches between cursor mode (menus) and game mode.
+Left-stick click switches between cursor mode (menus) and game mode.
 
 | Button | Cursor mode | Game mode |
 |---|---|---|
 | Left stick | Move cursor | Move / steer |
 | Right stick | | Camera |
 | A | Tap | Action |
-| B | | Brake (driving) |
+| B | Back/cancel | Brake (driving) |
+| L stick click | Switch mode | Switch mode |
+| L/R | Shoulder actions | Shoulder actions |
+| ZL | | Zoom out |
+| ZR | | Zoom in |
 | − | | Next radio station (driving) |
 | + | Pause | Pause |
 
@@ -55,7 +59,13 @@ Use os comandos da seção [Build](#build-linux-with-docker-eg-github-codespaces
 
 ### Controles
 
-ZL alterna entre o modo cursor (menus) e o modo de jogo. O **A** toca ou executa a ação, o **B** freia, o **−** troca a rádio e o **+** pausa.
+O clique no analógico esquerdo alterna entre o modo cursor (menus) e o modo de jogo. O **A** toca ou executa a ação, **B** volta nos menus e freia ao dirigir, **ZL** afasta o zoom, **ZR** aproxima, o **−** troca a rádio e o **+** pausa.
+
+### Áudio
+
+Em `config.ini`, use `[sound] volume = 200` para o dobro do ganho padrão.
+O mixer aplica um limiter somente quando necessário para evitar clipping quando
+vários sons tocam ao mesmo tempo.
 
 ## Credits / Créditos
 
