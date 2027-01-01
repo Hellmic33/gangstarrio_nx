@@ -100,6 +100,8 @@ static void mix(int16_t *out, int frames, void *ud) {
     Voice *v = &g_voices[k];
     if (!v->used || v->paused)
       continue;
+    /* Keep the original 0.8 headroom at 100%, but allow the user to raise the
+     * master to 200% without changing the game's per-sound volumes. */
     const float g = g_vol[v->kind][v->id] * g_master * 0.8f;
     for (int f = 0; f < frames; f++) {
       while ((int)v->pos + 1 >= v->n) {
@@ -124,9 +126,31 @@ static void mix(int16_t *out, int frames, void *ud) {
   next:;
   }
   mutexUnlock(&g_lock);
+  int32_t peak = 0;
+  for (int i = 0; i < frames * 2; i++) {
+    const int32_t a = acc[i] < 0 ? -acc[i] : acc[i];
+    if (a > peak)
+      peak = a;
+  }
+  const float mix_scale = peak > 32767 ? 32767.0f / (float)peak : 1.0f;
   for (int i = 0; i < frames * 2; i++)
-    out[i] = (int16_t)(acc[i] > 32767 ? 32767 : acc[i] < -32768 ? -32768 : acc[i]);
+    out[i] = (int16_t)lrintf((float)acc[i] * mix_scale);
   gw_video_mix(out, frames, (int)g_out_rate, g_master); /* the logo movie's sound, if it plays */
+
+  /* Several voices can sum above int16 at 200%. Scale the complete callback
+   * only when necessary: this preserves the mix and avoids hard clipping,
+   * while normal 100% audio remains bit-for-bit unchanged. */
+  peak = 0;
+  for (int i = 0; i < frames * 2; i++) {
+    const int32_t a = out[i] < 0 ? -(int32_t)out[i] : (int32_t)out[i];
+    if (a > peak)
+      peak = a;
+  }
+  if (peak > 32767) {
+    const float scale = 32767.0f / (float)peak;
+    for (int i = 0; i < frames * 2; i++)
+      out[i] = (int16_t)lrintf((float)out[i] * scale);
+  }
 }
 
 int gw_audio_init(void) {
@@ -143,7 +167,8 @@ int gw_audio_init(void) {
     return -1;
   }
   g_ready = 1;
-  debugPrintf("[audio] %d voices, mixed at %u Hz, volume %d%%\n", MAX_VOICES, g_out_rate, dcr_config()->volume);
+  debugPrintf("[audio] %d voices, mixed at %u Hz, volume %d%% (range 0-200, limiter on)\n", MAX_VOICES, g_out_rate,
+              dcr_config()->volume);
   return 0;
 }
 

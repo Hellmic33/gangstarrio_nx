@@ -44,8 +44,10 @@ static const CfgOpt k_opts[] = {
      "# at any frame rate (checked on hardware). Its Android Java waited until\n"
      "# 50 ms had passed after each frame began: 50 gives those 20 frames a second.",
      CFG_INT, NULL, &g_cfg.frame_ms, 0, 100},
-    {"sound", "volume", "100", "Sound volume, 0 to 100 (the console's volume applies too).",
-     CFG_INT, NULL, &g_cfg.volume, 0, 100},
+    {"sound", "volume", "100",
+     "Master volume, 0 to 200 percent (100 is the original level; 200 is twice\n"
+     "# as loud). The console's volume applies too. A limiter prevents clipping.",
+     CFG_INT, NULL, &g_cfg.volume, 0, 200},
     {"graphics", "render_size", "800x480",
      "The display size the game is given: it draws its 3D, menus and HUD for it,\n"
      "# and the Switch scales the picture to the screen. 800x480 is the phone this\n"
